@@ -24,7 +24,7 @@ const MealFormPage = ({ isEdit = false }: Props) => {
                 setLoading(true);
 
                 try {
-                    const { data } = await axiosApi.get<Meal>(`/meals/${id}.json`);
+                    const { data } = await axiosApi<Meal>(`/meals/${id}.json`);
                     setMeal(data);
                 } finally {
                     setLoading(false);

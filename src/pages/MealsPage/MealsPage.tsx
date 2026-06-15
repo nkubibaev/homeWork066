@@ -9,31 +9,43 @@ import MealCard from "../../components/MealCard/MealCard.tsx";
 const MealsPage = () => {
     const [meals, setMeals] = useState<MealWithId[]>([]);
     const [loading, setLoading] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+
+    const fetchMeals = async () => {
+        setLoading(true);
+
+        try {
+            const { data } = await axiosApi<MealsList | null>("/meals.json");
+
+            if (data) {
+                const mealsList = Object.keys(data).map((id) => ({
+                    id,
+                    ...data[id],
+                }));
+
+                setMeals(mealsList);
+            } else {
+                setMeals([]);
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchMeals = async () => {
-            setLoading(true);
-
-            try {
-                const { data } = await axiosApi<MealsList | null>("/meals.json");
-
-                if (data) {
-                    const mealsList = Object.keys(data).map((id) => ({
-                        id,
-                        ...data[id],
-                    }));
-
-                    setMeals(mealsList);
-                } else {
-                    setMeals([]);
-                }
-            } finally {
-                setLoading(false);
-            }
-        };
-
         void fetchMeals();
     }, []);
+
+    const deleteMeal = async (id: string) => {
+        setDeleting(true);
+
+        try {
+            await axiosApi.delete(`/meals/${id}.json`);
+            await fetchMeals();
+        } finally {
+            setDeleting(false);
+        }
+    };
 
     const totalCalories = meals.reduce((sum, meal) => {
         return sum + meal.calories;
@@ -61,7 +73,14 @@ const MealsPage = () => {
             {loading ? (
                 <Spinner />
             ) : (
-                meals.map((meal) => <MealCard key={meal.id} meal={meal} />)
+                meals.map((meal) => (
+                    <MealCard
+                        key={meal.id}
+                        meal={meal}
+                        onDelete={deleteMeal}
+                        deleting={deleting}
+                    />
+                ))
             )}
         </Box>
     );
