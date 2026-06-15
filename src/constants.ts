@@ -1,0 +1,1 @@
+export const mealTimes = ["Breakfast", "Snack", "Lunch", "Dinner"];
