@@ -1,5 +1,7 @@
-import { Box, Card, Typography } from "@mui/material";
+import { Box, Card, IconButton, Typography } from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
 import type { MealWithId } from "../../types.ts";
+import { NavLink } from "react-router-dom";
 
 interface Props {
     meal: MealWithId;
@@ -17,7 +19,13 @@ const MealCard = ({ meal }: Props) => {
                     <Typography>{meal.description}</Typography>
                 </Box>
 
-                <Typography sx={{ fontWeight: 700 }}>{meal.calories} kcal</Typography>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                    <Typography sx={{ fontWeight: 700 }}>{meal.calories} kcal</Typography>
+
+                    <IconButton component={NavLink} to={`/meals/${meal.id}/edit`}>
+                        <EditIcon />
+                    </IconButton>
+                </Box>
             </Box>
         </Card>
     );

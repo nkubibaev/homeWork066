@@ -1,28 +1,58 @@
 import { Typography } from "@mui/material";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import axiosApi from "../../axiosApi.ts";
 import type { Meal } from "../../types.ts";
 import MealForm from "../../components/MealForm/MealForm.tsx";
+import Spinner from "../../components/Spinner/Spinner.tsx";
 
 interface Props {
     isEdit?: boolean;
 }
 
 const MealFormPage = ({ isEdit = false }: Props) => {
+    const { id } = useParams();
     const navigate = useNavigate();
+
+    const [meal, setMeal] = useState<Meal | null>(null);
+    const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
 
-    const submitMeal = async (meal: Meal) => {
+    useEffect(() => {
+        if (isEdit && id) {
+            const fetchMeal = async () => {
+                setLoading(true);
+
+                try {
+                    const { data } = await axiosApi.get<Meal>(`/meals/${id}.json`);
+                    setMeal(data);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            void fetchMeal();
+        }
+    }, [isEdit, id]);
+
+    const submitMeal = async (mealData: Meal) => {
         setSaving(true);
 
         try {
-            await axiosApi.post("/meals.json", meal);
-            navigate("/");
+            if (isEdit && id) {
+                await axiosApi.put(`/meals/${id}.json`, mealData);
+            } else {
+                await axiosApi.post("/meals.json", mealData);
+                navigate("/");
+            }
         } finally {
             setSaving(false);
         }
     };
+
+    if (loading) {
+        return <Spinner />;
+    }
 
     return (
         <>
@@ -30,7 +60,17 @@ const MealFormPage = ({ isEdit = false }: Props) => {
                 {isEdit ? "Edit meal" : "Add new meal"}
             </Typography>
 
-            <MealForm onSubmit={submitMeal} loading={saving} />
+            {isEdit ? (
+                meal && (
+                    <MealForm
+                        initialMeal={meal}
+                        onSubmit={submitMeal}
+                        loading={saving}
+                    />
+                )
+            ) : (
+                <MealForm onSubmit={submitMeal} loading={saving} />
+            )}
         </>
     );
 };
